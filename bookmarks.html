@@ -183,6 +183,34 @@
 
     .delete-btn:hover { background: #fdecea; }
 
+    /* ── Search bar ── */
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .search-wrapper input {
+      padding-left: 38px;
+      background: #f8fbfe;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #aaa;
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #aaa;
+      font-size: 0.95rem;
+      padding: 20px 0;
+    }
+
     /* ── Category groups ── */
     .category-group { margin-bottom: 24px; }
     .category-group:last-child { margin-bottom: 0; }
@@ -256,6 +284,10 @@
     <!-- Bookmarks List -->
     <div class="card">
       <div class="section-title">My Bookmarks</div>
+      <div class="search-wrapper">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="search-input" placeholder="Search by title, URL or category..." />
+      </div>
       <div id="bookmarks-list">
         <div class="empty-state">No bookmarks yet. Add your first one above!</div>
       </div>
@@ -268,13 +300,32 @@
     const name = sessionStorage.getItem('userName') || 'Guest';
     document.getElementById('greeting-name').textContent = name;
 
+    // ── Bookmarks cache & search ──
+    let allBookmarks = [];
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      const query = e.target.value.trim().toLowerCase();
+      const filtered = allBookmarks.filter(bm =>
+        bm.title.toLowerCase().includes(query) ||
+        bm.url.toLowerCase().includes(query) ||
+        bm.category.toLowerCase().includes(query)
+      );
+      renderBookmarks(filtered, query);
+    });
+
     // ── Load bookmarks from server on page load ──
     loadBookmarks();
 
     async function loadBookmarks() {
       const res = await fetch('/api/bookmarks');
-      const bookmarks = await res.json();
-      renderBookmarks(bookmarks);
+      allBookmarks = await res.json();
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const filtered = allBookmarks.filter(bm =>
+        bm.title.toLowerCase().includes(query) ||
+        bm.url.toLowerCase().includes(query) ||
+        bm.category.toLowerCase().includes(query)
+      );
+      renderBookmarks(filtered, query);
     }
 
     // ── Add bookmark ──
@@ -338,10 +389,12 @@
       loadBookmarks();
     }
 
-    function renderBookmarks(bookmarks) {
+    function renderBookmarks(bookmarks, query = '') {
       const list = document.getElementById('bookmarks-list');
       if (bookmarks.length === 0) {
-        list.innerHTML = '<div class="empty-state">No bookmarks yet. Add your first one above!</div>';
+        list.innerHTML = query
+          ? `<div class="no-results">No bookmarks match "<strong>${esc(query)}</strong>".</div>`
+          : '<div class="empty-state">No bookmarks yet. Add your first one above!</div>';
         return;
       }
 
