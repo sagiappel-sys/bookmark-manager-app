@@ -182,6 +182,29 @@
     }
 
     .delete-btn:hover { background: #fdecea; }
+
+    /* ── Category groups ── */
+    .category-group { margin-bottom: 24px; }
+    .category-group:last-child { margin-bottom: 0; }
+
+    .category-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #2980b9;
+      margin-bottom: 4px;
+    }
+
+    .category-heading::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #d6eaf8;
+    }
   </style>
 </head>
 <body>
@@ -321,14 +344,29 @@
         list.innerHTML = '<div class="empty-state">No bookmarks yet. Add your first one above!</div>';
         return;
       }
-      list.innerHTML = bookmarks.map((bm, i) => `
-        <div class="bookmark-item">
-          <div class="bookmark-info">
-            <div class="bookmark-title">${esc(bm.title)}</div>
-            <a class="bookmark-url" href="${esc(bm.url)}" target="_blank" rel="noopener noreferrer">${esc(bm.url)}</a>
-            <div><span class="bookmark-category">${esc(bm.category)}</span></div>
-          </div>
-          <button class="delete-btn" onclick="remove(${i})" title="Delete">&#10005;</button>
+
+      // Group bookmarks by category, preserving original index for delete
+      const groups = {};
+      bookmarks.forEach((bm, i) => {
+        if (!groups[bm.category]) groups[bm.category] = [];
+        groups[bm.category].push({ ...bm, index: i });
+      });
+
+      // Sort categories alphabetically
+      const sortedCategories = Object.keys(groups).sort();
+
+      list.innerHTML = sortedCategories.map(category => `
+        <div class="category-group">
+          <div class="category-heading">${esc(category)}</div>
+          ${groups[category].map(bm => `
+            <div class="bookmark-item">
+              <div class="bookmark-info">
+                <div class="bookmark-title">${esc(bm.title)}</div>
+                <a class="bookmark-url" href="${esc(bm.url)}" target="_blank" rel="noopener noreferrer">${esc(bm.url)}</a>
+              </div>
+              <button class="delete-btn" onclick="remove(${bm.index})" title="Delete">&#10005;</button>
+            </div>
+          `).join('')}
         </div>
       `).join('');
     }
