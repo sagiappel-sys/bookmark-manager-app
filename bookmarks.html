@@ -245,11 +245,17 @@
     const name = sessionStorage.getItem('userName') || 'Guest';
     document.getElementById('greeting-name').textContent = name;
 
-    // ── Bookmarks store ──
-    const bookmarks = [];
+    // ── Load bookmarks from server on page load ──
+    loadBookmarks();
+
+    async function loadBookmarks() {
+      const res = await fetch('/api/bookmarks');
+      const bookmarks = await res.json();
+      renderBookmarks(bookmarks);
+    }
 
     // ── Add bookmark ──
-    document.getElementById('bookmark-form').addEventListener('submit', (e) => {
+    document.getElementById('bookmark-form').addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const urlInput      = document.getElementById('bm-url');
@@ -290,17 +296,26 @@
 
       if (!valid) return;
 
-      bookmarks.push({
-        url:      urlVal,
-        title:    titleInput.value.trim(),
-        category: categoryInput.value,
+      await fetch('/api/bookmarks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url:      urlVal,
+          title:    titleInput.value.trim(),
+          category: categoryInput.value,
+        }),
       });
 
-      renderBookmarks();
       e.target.reset();
+      loadBookmarks();
     });
 
-    function renderBookmarks() {
+    async function remove(i) {
+      await fetch(`/api/bookmarks/${i}`, { method: 'DELETE' });
+      loadBookmarks();
+    }
+
+    function renderBookmarks(bookmarks) {
       const list = document.getElementById('bookmarks-list');
       if (bookmarks.length === 0) {
         list.innerHTML = '<div class="empty-state">No bookmarks yet. Add your first one above!</div>';
@@ -316,11 +331,6 @@
           <button class="delete-btn" onclick="remove(${i})" title="Delete">&#10005;</button>
         </div>
       `).join('');
-    }
-
-    function remove(i) {
-      bookmarks.splice(i, 1);
-      renderBookmarks();
     }
 
     function esc(str) {
