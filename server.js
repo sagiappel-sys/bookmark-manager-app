@@ -39,6 +39,22 @@ app.post('/api/bookmarks', (req, res) => {
   res.status(201).json(newBookmark);
 });
 
+// PUT update a bookmark by index
+app.put('/api/bookmarks/:index', (req, res) => {
+  const index = parseInt(req.params.index, 10);
+  const { url, title, category } = req.body;
+  if (!url || !title || !category) {
+    return res.status(400).json({ error: 'url, title and category are required' });
+  }
+  const bookmarks = readBookmarks();
+  if (index < 0 || index >= bookmarks.length) {
+    return res.status(404).json({ error: 'Bookmark not found' });
+  }
+  bookmarks[index] = { url, title, category };
+  writeBookmarks(bookmarks);
+  res.json(bookmarks[index]);
+});
+
 // DELETE a bookmark by index
 app.delete('/api/bookmarks/:index', (req, res) => {
   const index = parseInt(req.params.index, 10);
