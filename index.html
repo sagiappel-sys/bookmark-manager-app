@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Sagi's Bookmark app</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #2c3e50;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .login-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 68px);
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 40px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .card h2 {
+      text-align: center;
+      margin-bottom: 28px;
+      color: #2c3e50;
+      font-size: 1.3rem;
+    }
+
+    .form-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #444;
+      font-size: 0.9rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+
+    input.error { border-color: #e74c3c; }
+
+    .error-msg {
+      color: #e74c3c;
+      font-size: 0.8rem;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button[type="submit"]:hover { background: #2980b9; }
+  </style>
+</head>
+<body>
+
+  <header>Welcome to Sagi's Bookmark app</header>
+
+  <div class="login-wrapper">
+    <div class="card">
+      <h2>Sign In</h2>
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="full-name">Full Name</label>
+          <input type="text" id="full-name" placeholder="Enter your full name" autocomplete="name" />
+          <span class="error-msg" id="name-error">Please enter your full name.</span>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="Enter your email address" autocomplete="email" />
+          <span class="error-msg" id="email-error">Please enter a valid email address.</span>
+        </div>
+        <button type="submit">Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const nameInput  = document.getElementById('full-name');
+      const emailInput = document.getElementById('email');
+      const nameError  = document.getElementById('name-error');
+      const emailError = document.getElementById('email-error');
+      let valid = true;
+
+      if (nameInput.value.trim() === '') {
+        nameInput.classList.add('error');
+        nameError.classList.add('visible');
+        valid = false;
+      } else {
+        nameInput.classList.remove('error');
+        nameError.classList.remove('visible');
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(emailInput.value.trim())) {
+        emailInput.classList.add('error');
+        emailError.classList.add('visible');
+        valid = false;
+      } else {
+        emailInput.classList.remove('error');
+        emailError.classList.remove('visible');
+      }
+
+      if (!valid) return;
+
+      sessionStorage.setItem('userName', nameInput.value.trim());
+      window.location.href = 'bookmarks.html';
+    });
+  </script>
+
+</body>
+</html>
